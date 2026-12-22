@@ -72,7 +72,9 @@ def inspect(project, folder):
                 correlation = round(float(np.corrcoef(samples[:count], original[:count])[0, 1]), 5)
             if correlation is None or correlation < .95:
                 failures.append('输出与原声音轨不一致')
-        if info['audio'] and model_dir() and (model_dir() / 'model.bin').is_file():
+        if plan['stage'] == 'remix':
+            warnings.append('混剪使用素材原声，字幕是编辑文案，不是语音转写。')
+        elif info['audio'] and model_dir() and (model_dir() / 'model.bin').is_file():
             speech = check_voice(movie, plan)
             if speech['differences']:
                 warnings.append('口播转写有差异，需核音：' + '；'.join(

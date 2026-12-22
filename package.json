@@ -1,0 +1,20 @@
+{
+  "name": "deepquest-reel",
+  "version": "1.2.0-rc.2",
+  "description": "Local-first video planning and remix Skill for agents including Codex, Claude Code, WorkBuddy, DoubaoWork and DeepSeek Harness.",
+  "license": "Apache-2.0",
+  "repository": {"type": "git", "url": "git+https://github.com/deepquestai-org/deepquest-reel.git"},
+  "homepage": "https://github.com/deepquestai-org/deepquest-reel#readme",
+  "bugs": "https://github.com/deepquestai-org/deepquest-reel/issues",
+  "keywords": ["agent-skills", "codex", "claude-code", "video", "ffmpeg", "storyboard"],
+  "engines": {"node": ">=20"},
+  "bin": {"deepquest-reel": "bin/install.mjs"},
+  "scripts": {"test": "node --test test/install.test.mjs"},
+  "files": [
+    "bin/install.mjs", "SKILL.md", "reel", "demo.py", "verify.py", "requirements.txt",
+    "README.zh-CN.md", "SECURITY.md", "CONTRIBUTING.md", "SOURCE-MANIFEST.sha256", "PROMPT.md",
+    "scripts/cloud.py", "scripts/quality.py", "scripts/hybrid.py", "scripts/media.py",
+    "scripts/studio.py", "scripts/remix.py", "scripts/vision.swift"
+  ],
+  "publishConfig": {"access": "public", "registry": "https://registry.npmjs.org/"}
+}

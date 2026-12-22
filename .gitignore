@@ -17,3 +17,5 @@ exports/
 products/
 reference/
 story*.json
+node_modules/
+*.tgz

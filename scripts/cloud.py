@@ -147,6 +147,10 @@ def main():
             command.add_argument('--brand', required=True)
         if name == 'edit':
             command.add_argument('source', type=Path)
+    mix = commands.add_parser('remix', help='Recut authorized footage using a timed shot list')
+    mix.add_argument('project', type=Path)
+    mix.add_argument('source', type=Path)
+    mix.add_argument('cuts', type=Path)
     submit = commands.add_parser('submit')
     submit.add_argument('id')
     submit.add_argument('--credits', type=int, required=True)
@@ -184,6 +188,9 @@ def main():
         with args.output.open('xb') as handle:
             handle.write(result)
         return dict(file=str(args.output), size=len(result))
+    if args.command == 'remix':
+        from remix import remix
+        return remix(args.project, args.source.resolve(strict=True), args.cuts.resolve(strict=True))
     from media import analyze
     from studio import outline, compile_plan, render
     if args.command == 'analyze':

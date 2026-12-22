@@ -10,3 +10,11 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -B verify.py && ./reel doctor
+      - run: python3 -B -m unittest discover -s test
+      - run: npm test
+      - run: |
+          npm pack --silent
+          export CODEX_HOME="$RUNNER_TEMP/isolated codex"
+          npx --yes --offline --package="$(pwd)/$(ls deepquest-reel-*.tgz)" deepquest-reel install --agent codex
+          python3 -B "$CODEX_HOME/skills/deepquest-reel/verify.py"
+          "$CODEX_HOME/skills/deepquest-reel/reel" doctor

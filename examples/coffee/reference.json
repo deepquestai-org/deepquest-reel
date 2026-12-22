@@ -1,0 +1,8 @@
+{
+  "shots": [
+    {"start": 4.65, "end": 1.5, "caption": "Grind the beans", "focus": 0.46},
+    {"start": 11.45, "end": 3.5, "caption": "Add water", "focus": 0.76},
+    {"start": 24.6, "end": 5.5, "caption": "Watch it rise", "focus": 0.54},
+    {"start": 59.5, "end": 8, "caption": "Let it settle", "focus": 0.16}
+  ]
+}

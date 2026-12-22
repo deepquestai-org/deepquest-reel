@@ -1,12 +1,50 @@
-# Deepquest Reel | Local-first video planning for agents
+# Deepquest Reel
 
-[简体中文](README.zh-CN.md) · [Security and data flow](SECURITY.md) · [Contribute](CONTRIBUTING.md) · [Apache-2.0](LICENSE)
+**Recreate the rhythm of a reference video with your own footage.** An open-source Agent Skill for shot analysis, narrated storyboards and local video editing. No account or model key required for local work.
 
-Turn a reference clip into a shot plan. Inspect timing, captions, voice and the exact upload list **before** spending any credits. The local tools require neither an account nor a model API key. This is an independent project by the deepquestai.org team, not affiliated with DeepQuestAI / DeepStack.
+[简体中文](README.zh-CN.md) · [Install](#install) · [Reproduce the example](https://github.com/deepquestai-org/deepquest-reel/tree/main/examples/coffee) · [Privacy](SECURITY.md) · [Release & checksums](https://github.com/deepquestai-org/deepquest-reel/releases/tag/v1.2.0-rc.2)
 
-**[Download v1.2.0-rc.1](https://github.com/deepquestai-org/deepquest-reel/releases/tag/v1.2.0-rc.1)** · Download `reel-skill.zip`, compare its SHA-256 with the release notes, unzip and enter `deepquest-reel/`. You can also use a clean source checkout. No npm installer is required. Run the following checks before installing as a Skill.
+## One edit, two ways to brew coffee
 
-### First minute · offline, Python 3.11+
+Grind → add water → extract → finish. The left cut sets the pace. The right cut uses different footage, with the same four beats over eight seconds. We selected the takes by hand. Reel cropped, timed, captioned and exported both videos locally. **No generative object replacement.**
+
+[![Siphon reference and moka pot remix, side by side](https://raw.githubusercontent.com/deepquestai-org/deepquest-reel/main/docs/coffee.gif)](https://github.com/deepquestai-org/deepquest-reel/releases/download/v1.2.0-rc.2/coffee-comparison.mp4)
+
+[Download with sound](https://github.com/deepquestai-org/deepquest-reel/releases/download/v1.2.0-rc.2/coffee-comparison.mp4) · Adapted from [Coffee Circle](https://commons.wikimedia.org/wiki/File:How_to_brew_Coffee_using_the_laws_of_physics_-_with_the_Hario_Syphon_Technica.webm) and [Shokuiku Cuisine](https://commons.wikimedia.org/wiki/File:Brewing_Coffee_with_Moka_Alessi_and_Peugeot_Bresil_Mill_-_ASMR_Coffee_Making.webm), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Recut, reframed, captioned and paired; right audio only, GIF muted. No endorsement implied.
+
+## Install
+
+Node.js 20+ and npm. This pinned GitHub release installs the Skill only. No postinstall hooks, model calls or automatic Python downloads.
+
+```sh
+npx --yes --package=https://github.com/deepquestai-org/deepquest-reel/releases/download/v1.2.0-rc.2/deepquest-reel-1.2.0-rc.2.tgz deepquest-reel install --agent workbuddy
+```
+
+Replace `workbuddy` with one of these targets. Restart your agent or start a fresh session. Try: **“Use deepquest-reel. Run doctor, break my clip into shots and show me the cut points before editing. Keep everything local.”**
+
+| Host | Target | Default skills directory |
+| --- | --- | --- |
+| WorkBuddy | `workbuddy` | `~/.workbuddy/skills` |
+| DoubaoWork / 豆包办公 | `doubao` | `~/DoubaoWork/skills` |
+| DeepSeek Harness | `deepseek` | `~/.dsh/skills` |
+| Codex / Claude Code | `codex` / `claude` | `~/.codex/skills` / `~/.claude/skills` |
+| OpenClaw / CodeBuddy / Trae | `openclaw` / `codebuddy` / `trae` | respective local skills directories |
+| Hosts reading shared Agent Skills | `shared` (default) | `~/.agents/skills` |
+| Other file-based hosts | use `--dir /path/to/skills` instead | choose the parent directory |
+
+Directory compatibility is not proof a particular app can run shell commands. Use `list` in place of `install --agent workbuddy` to see known paths. `install --agent detected --dry-run` previews existing directories; remove `--dry-run` only if you want all those destinations. `status` checks files; `uninstall` moves an unchanged copy to a backup. Local edits block replacement. For manual installation verify and extract [reel-skill.zip](https://github.com/deepquestai-org/deepquest-reel/releases/download/v1.2.0-rc.2/reel-skill.zip) into your skills directory.
+
+**Chat only?** Copy [the planning prompt](PROMPT.md) into Doubao, DeepSeek or another chat. It produces a shot list and script, not video files. Check that service's privacy policy before sharing content.
+
+## See what ran
+
+![Animated excerpts of the real local analyze and remix commands](https://raw.githubusercontent.com/deepquestai-org/deepquest-reel/main/docs/workflow.gif)
+
+Actual command excerpts, condensed for readability. Candidate cuts are suggestions. We kept 1.5, 3.5 and 5.5 seconds. [Both edit lists, source links and commands](https://github.com/deepquestai-org/deepquest-reel/tree/main/examples/coffee) are available separately from the lightweight installer.
+
+### Offline check · Python 3.11+
+
+From the installed `deepquest-reel/` directory:
 
 ```sh
 python3 -B verify.py
@@ -14,25 +52,23 @@ python3 -B verify.py
 ./reel plan --provider scenora --model seedance-2.0-fast-720p --resolution 720p --seconds 5 --prompt 'A coffee cup by the window. Slow push in.'
 ```
 
-Look for `uploaded: false`. Change one word: the SHA-256 changes. The request ID is new on each plan. This is a request preview, not generated footage. The checksum list detects file changes, not the identity of the publisher.
+Look for `uploaded: false`. Change one word and the SHA-256 changes. This is a request preview, not generated footage. The checksum list detects file changes, not the identity of the publisher.
 
-### Video workflow · macOS
+### Video workflow · tested on macOS
 
-Install FFmpeg/ffprobe, Python 3.12 and the Tingting voice. In this directory:
+Install Python 3.12, FFmpeg and ffprobe. Narrated boards also use the macOS Tingting voice. Run these from the Skill directory and keep projects outside it:
 
 ```sh
 python3.12 -m venv ~/.local/share/deepquest-reel/venv
 ~/.local/share/deepquest-reel/venv/bin/python -m pip install -r requirements.txt
-./reel analyze demo my-clip.mp4 --skip-asr --skip-ocr
-./reel outline demo my-product.png --brand Studio
+./reel analyze ~/reel-demo ~/Movies/my-clip.mp4 --skip-asr --skip-ocr
+./reel outline ~/reel-demo ~/Pictures/product.png --brand Studio
 ```
 
-Use your own authorized inputs. Read `demo/reference/review.md`, fill `story.draft.json` as `story.json` following [SKILL.md](SKILL.md), then run `./reel board demo --stage full`. Optional: macOS Vision OCR with Swift, local Whisper weights for ASR, yt-dlp for permitted HTTPS sources. Copy the folder to your agent's skills directory only after review.
+Review `reference/review.md`, complete `story.draft.json` as `story.json` following [SKILL.md](SKILL.md), then run `./reel board ~/reel-demo --stage full`. OCR needs Swift; ASR needs local Whisper weights. Permitted URL downloads require yt-dlp. No footage? Run `python3 demo.py ~/reel-test` with a new destination for a five-second test pattern with narration and subtitles.
 
-No footage? After installing dependencies, run `python3 demo.py` in a fresh directory on macOS. It uses an FFmpeg test pattern, two captions and system speech to build and check a five-second board, not AI footage.
+## Scope and license
 
-### Scope and license
+The hosted protocol is experimental and not publicly enabled here. `login` pairs a device; `quote` uploads approved text and images; `submit` is a separate credit-bearing operation when enabled. No credit checkout. [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md).
 
-The cloud protocol is experimental and not publicly enabled in this release. `login` pairs a device; `quote` transfers the approved text and images to the service. `submit` is a separate credit-bearing operation when enabled. No credit checkout. No cloud backend or third-party templates included.
-
-This client is licensed under [Apache-2.0](LICENSE). This does not grant access to hosted services. External tools, dependencies and input media retain their own terms. Review [SECURITY.md](SECURITY.md) before connecting an account.
+[Apache-2.0](LICENSE) covers this client, not example footage, external tools or hosted services. Independent project by the deepquestai.org team. Not affiliated with DeepQuestAI / DeepStack.
