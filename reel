@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+base=$(cd "$(dirname "$0")" && pwd)
+runtime=${REEL_PYTHON:-$HOME/.local/share/deepquest-reel/venv/bin/python}
+if [ ! -x "$runtime" ]; then runtime=python3; fi
+exec "$runtime" -B "$base/scripts/cloud.py" "$@"
