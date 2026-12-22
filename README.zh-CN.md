@@ -1,6 +1,6 @@
 # Deepquest Reel · 用自己的素材复刻视频节奏
 
-[English](README.md) · [安装包与校验值](https://github.com/deepquestai-org/deepquest-reel/releases/tag/v1.2.0-rc.2) · [数据去向](SECURITY.md) · [参与改进](CONTRIBUTING.md)
+[English](README.md) · [安装包与校验值](https://github.com/deepquestai-org/deepquest-reel/releases/tag/v1.2.0-rc.3) · [Agent 提示词](https://deepquestai.org/start/#prompts) · [数据去向](SECURITY.md) · [参与改进](CONTRIBUTING.md)
 
 拿一段参考视频，拆出节奏，换成自己有权使用的素材。可以先看配音分镜，也可以直接剪出竖屏短片。本地使用不需要账户、积分或模型密钥。
 
@@ -16,10 +16,10 @@
 
 ## 选择你的 Agent
 
-本机有 Node.js 20+ 和 npm 时，直接从 GitHub 指定版本安装。以 WorkBuddy 为例：
+本机有 Node.js 20+ 和 npm 时，可指定版本安装。以 WorkBuddy 为例：
 
 ```sh
-npx --yes --package=https://github.com/deepquestai-org/deepquest-reel/releases/download/v1.2.0-rc.2/deepquest-reel-1.2.0-rc.2.tgz deepquest-reel install --agent workbuddy
+npx --yes deepquest-reel@1.2.0-rc.3 install --agent workbuddy
 ```
 
 把最后的 `workbuddy` 换为下表参数。安装器只写入 Skill 文件，不修改模型配置，不登录，不自动下载 Python 环境。安装后重开会话，试着说：**「使用 deepquest-reel，先检查环境，把我的视频拆成镜头表。切点给我确认，全程本地处理。」**
@@ -33,7 +33,8 @@ npx --yes --package=https://github.com/deepquestai-org/deepquest-reel/releases/d
 | OpenClaw、CodeBuddy、Trae | `openclaw`、`codebuddy`、`trae` | 各自的 skills 目录 |
 | 读取通用目录的客户端 | `shared`（默认） | `~/.agents/skills` |
 
-- **其他 Agent**：把 `--agent workbuddy` 改为 `--dir /你的/skills目录`。也可核对 `SHA256SUMS` 后把 [reel-skill.zip](https://github.com/deepquestai-org/deepquest-reel/releases/download/v1.2.0-rc.2/reel-skill.zip) 解压到指定目录。
+- **其他 Agent**：把 `--agent workbuddy` 改为 `--dir /你的/skills目录`。也可核对 `SHA256SUMS` 后把 [reel-skill.zip](https://github.com/deepquestai-org/deepquest-reel/releases/download/v1.2.0-rc.3/reel-skill.zip) 解压到指定目录。
+- **从 RC2 升级**：全程使用原来的目标目录。先运行 `npx --yes deepquest-reel@1.2.0-rc.2 status --agent workbuddy`，仅在显示 `installed` 时把 `status` 改为 `uninstall`，将旧版移至备份，再安装 RC3。若显示 `different`，请自行保留修改并将旧 Skill 移出原目录。不要删除工程或设备凭证。
 - **一机多端**：将 `install --agent workbuddy` 改成 `list` 看目录。用 `install --agent detected --dry-run` 预览，确定所有目标都需要安装后再去掉 `--dry-run`。`status` 检查文件，`uninstall` 把未修改的安装移到备份目录。遇到本地改动会停止覆盖。
 - **普通豆包、DeepSeek 等聊天窗口**：复制[分镜提示词](PROMPT.md)，只输出脚本、分镜和提示词。目录兼容不代表每一款客户端都能调用本机命令；实际剪辑还需要文件与终端权限。向第三方聊天服务发送素材前请检查隐私设置。
 
@@ -54,6 +55,12 @@ python3 -B verify.py
 ```
 
 核对 `uploaded: false`、提示词、素材列表、请求编号和摘要。把“推进”改成“拉远”，摘要应改变。这不是 AI 成片。清单用于检查文件变化，不能证明发布者身份。
+
+## 在对话里生成和取片（rc.3 候选版）
+
+可以对 Agent 说：“用 deepquest-reel 做一条 5 秒竖屏咖啡视频，预算 12 积分。先列模型，我选好再确认提示词。上传和扣分分开问我。完成后把视频发到这里。” 查单时说：“继续上次那条，只查原单，告诉我已等待多久，完成后下载，不重发。”
+
+未配对可运行 `./reel options --offline --seconds 5`。配对后去掉 `--offline` 查看账户可选项。示例积分不是报价。`login` 默认不弹窗，首次授权仍须本人打开验证链接。提交现在必须带报价的 `--approval` 和已确认的 `--credits`，可加 `--max-credits`。`./reel follow 任务编号 --wait 60 --output ~/Movies/Reel` 仅查询原单；等待期间输出逐行进度，结束返回 JSON。超时可原样继续。完整流程见 [SKILL.md](SKILL.md)。[积分参考](https://deepquestai.org/start/#points) · [订单与流水](https://deepquestai.org/)。
 
 ## 在 Mac 上剪视频
 
