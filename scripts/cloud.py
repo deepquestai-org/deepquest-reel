@@ -42,7 +42,7 @@ def request(path, body=None, binary=False):
         raise ValueError('设备文件无效')
     data = json.dumps(body, ensure_ascii=False).encode() if body is not None else None
     req = urllib.request.Request(HOST + '/v1/skill/' + path, data=data, headers={
-        'Authorization': 'Bearer ' + secret, 'Content-Type': 'application/json', 'User-Agent': 'Deepquest-Reel/1.2'})
+        'Authorization': 'Bearer ' + secret, 'Content-Type': 'application/json', 'User-Agent': 'Deepquest-Reel/1.2', 'X-Reel-Fox': '1'})
     try:
         with urllib.request.build_opener(NoRedirect).open(req, timeout=60) as response:
             if binary:
@@ -101,6 +101,14 @@ def prepare(args):
         raise ValueError('请填写 1–1000 字提示词，参考图不超过 4 张')
     if args.model in conversation.VIDEO and (args.provider != 'scenora' or args.resolution != '720p' or seconds is None):
         raise ValueError('此视频模型需要指定 scenora、720p 和时长')
+    if args.provider == 'fox' or args.model in conversation.FOX:
+        if args.provider != 'fox' or args.model not in conversation.FOX:
+            raise ValueError('Fox 模型与渠道不匹配')
+        name, minimum, resolutions = conversation.FOX[args.model]
+        if not seconds or not minimum <= seconds <= 15 or args.resolution not in resolutions:
+            raise ValueError(f'{name} 支持 {minimum}–15 秒，清晰度：{"、".join(resolutions)}')
+        if args.model == 'minimax_i2v' and len(images) != 1:
+            raise ValueError('Fox MiniMax I2V 需要一张首帧图')
     if seconds is not None and not 4 <= seconds <= 15:
         raise ValueError('视频时长应为 4–15 秒')
     payload = dict(provider=args.provider, model=args.model, seconds=seconds, resolution=args.resolution, prompt=prompt, images=[])
@@ -152,7 +160,7 @@ def main():
         command = commands.add_parser(name)
         if name in ('plan', 'quote'):
             command.add_argument('project', type=Path, nargs='?')
-            command.add_argument('--provider', choices=['scenora', 'yir'], required=True)
+            command.add_argument('--provider', choices=['scenora', 'yir', 'fox'], required=True)
             command.add_argument('--model', required=True)
             command.add_argument('--resolution', required=True)
             command.add_argument('--image', type=Path, action='append', default=[])

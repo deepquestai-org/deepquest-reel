@@ -18,6 +18,10 @@ VIDEO = {
     'seedance-2.5-max-720p': ('Seedance 2.5 Max', (45, 45, 45)),
     'happywan-prime-720p': ('HappyWan Prime', (49, 49, 49)),
 }
+FOX = {
+    'ref2va': ('Fox Ref2VA', 5, ('540p', '720p', '768p')),
+    'minimax_i2v': ('Fox MiniMax I2V', 4, ('540p', '768p', '1080p')),
+}
 
 
 def estimate(provider, model, resolution, seconds, images):
@@ -37,14 +41,16 @@ def choices(args, request):
     rows = []
     for spec in catalog['models']:
         operation = 'video.generate' if args.kind == 'video' else ('image.edit' if args.images else 'image.generate')
-        if operation not in spec['operations'] or args.images > spec['max_images']:
+        if operation not in spec['operations'] or not spec.get('min_images', 0) <= args.images <= spec['max_images']:
             continue
         if args.kind == 'video' and not spec['min_seconds'] <= args.seconds <= spec['max_seconds']:
             continue
         if args.resolution not in spec['resolutions']:
             continue
         provider, model = spec['provider'], spec['model']
-        cost = estimate(provider, model, args.resolution, args.seconds, args.images)
+        cost = spec.get('estimates', {}).get(args.resolution, {}).get(str(args.seconds))
+        if not isinstance(cost, int) or cost <= 0:
+            cost = estimate(provider, model, args.resolution, args.seconds, args.images)
         if args.offline:
             state = '离线参考，未核对权限'
         elif provider not in catalog['ready']:
@@ -58,8 +64,11 @@ def choices(args, request):
         if account and cost is not None and cost > account['credits']['available']:
             state += ' · 余额不足'
         name = VIDEO[model][0] if model in VIDEO else model.split('/')[-1]
+        if provider == 'fox' and model in FOX:
+            name = FOX[model][0]
+            state += ' · 人工核账'
         rows.append(dict(number=len(rows)+1, name=name, provider=provider, model=model, estimated_credits=cost,
-                         max_images=spec['max_images'], state=state))
+                         min_images=spec.get('min_images', 0), max_images=spec['max_images'], state=state))
     return dict(options=rows, resolution=args.resolution, seconds=args.seconds, images=args.images,
                 credits=account['credits'] if account else None, max_credits=args.max_credits, as_of=AS_OF,
                 note='仅为积分预估，未知不等于免费。排队时间未提供。选模型不会上传或扣分。',
@@ -76,7 +85,8 @@ def quote_card(row, payload):
         raise ValueError('云端记录与已确认方案不一致，停止提交，先查原单')
     if row['status'] != 'quoted' or not row['credits'] or row['expires'] <= time.time():
         return dict(row, next='仅预演或订单已存在、过期，不提交。请核对原单。')
-    return dict(row, approval=approval(row), next=f"确认本单 {row['credits']} 积分后才可提交。")
+    billing = 'Fox 需要人工核账，成片可先下载，核账前积分仍冻结。' if row['provider']=='fox' else ''
+    return dict(row, approval=approval(row), next=billing+f"确认本单 {row['credits']} 积分后才可提交。")
 
 
 def submit(args, request):

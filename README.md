@@ -2,7 +2,7 @@
 
 **Recreate the rhythm of a reference video with your own footage.** An open-source Agent Skill for shot analysis, narrated storyboards and local video editing. No account or model key required for local work.
 
-[简体中文](README.zh-CN.md) · [Install](#install) · [Agent prompts](https://deepquestai.org/start/#prompts) · [Privacy](SECURITY.md) · [Release & checksums](https://github.com/deepquestai-org/deepquest-reel/releases/tag/v1.2.0-rc.3)
+[简体中文](README.zh-CN.md) · [Install](#install) · [Agent prompts](https://deepquestai.org/start/#prompts) · [Privacy](SECURITY.md) · [Release & checksums](https://github.com/deepquestai-org/deepquest-reel/releases/tag/v1.2.0-rc.4)
 
 ## One edit, two ways to brew coffee
 
@@ -17,7 +17,7 @@ Grind → add water → extract → finish. The left cut sets the pace. The righ
 Node.js 20+ and npm. This pinned release installs the Skill only. No postinstall hooks, model calls or automatic Python downloads.
 
 ```sh
-npx --yes deepquest-reel@1.2.0-rc.3 install --agent workbuddy
+npx --yes --package=https://github.com/deepquestai-org/deepquest-reel/releases/download/v1.2.0-rc.4/deepquest-reel-1.2.0-rc.4.tgz deepquest-reel install --agent workbuddy
 ```
 
 Replace `workbuddy` with one of these targets. Restart your agent or start a fresh session. Try: **“Use deepquest-reel. Run doctor, break my clip into shots and show me the cut points before editing. Keep everything local.”**
@@ -32,9 +32,9 @@ Replace `workbuddy` with one of these targets. Restart your agent or start a fre
 | Hosts reading shared Agent Skills | `shared` (default) | `~/.agents/skills` |
 | Other file-based hosts | use `--dir /path/to/skills` instead | choose the parent directory |
 
-Directory compatibility is not proof a particular app can run shell commands. Use `list` in place of `install --agent workbuddy` to see known paths. `install --agent detected --dry-run` previews existing directories; remove `--dry-run` only if you want all those destinations. For manual installation verify and extract [reel-skill.zip](https://github.com/deepquestai-org/deepquest-reel/releases/download/v1.2.0-rc.3/reel-skill.zip) into your skills directory.
+Directory compatibility is not proof a particular app can run shell commands. Use `list` in place of `install --agent workbuddy` to see known paths. `install --agent detected --dry-run` previews existing directories; remove `--dry-run` only if you want all those destinations. For manual installation verify and extract [reel-skill.zip](https://github.com/deepquestai-org/deepquest-reel/releases/download/v1.2.0-rc.4/reel-skill.zip) into your skills directory.
 
-**Upgrading from RC2?** Use the same destination throughout. First run `npx --yes deepquest-reel@1.2.0-rc.2 status --agent workbuddy`. Only if it reports `installed`, replace `status` with `uninstall` to move the unchanged copy to a backup, then install RC3. If it reports `different`, preserve local changes and move the old Skill outside the skills folder yourself. Do not remove your projects or device credentials.
+**Upgrading from RC3 or RC2?** Use the original destination. Run `npx --yes deepquest-reel@1.2.0-rc.3 status --agent workbuddy` (use `rc.2` for RC2). Only if it reports `installed`, replace `status` with `uninstall` to move the unchanged copy to a backup, then install RC4. If it reports `different`, preserve local changes and move the old Skill outside the skills folder yourself. Do not remove your projects or device credentials.
 
 **Chat only?** Copy [the planning prompt](PROMPT.md) into Doubao, DeepSeek or another chat. It produces a shot list and script, not video files. Check that service's privacy policy before sharing content.
 
@@ -69,12 +69,14 @@ python3.12 -m venv ~/.local/share/deepquest-reel/venv
 
 Review `reference/review.md`, complete `story.draft.json` as `story.json` following [SKILL.md](SKILL.md), then run `./reel board ~/reel-demo --stage full`. OCR needs Swift; ASR needs local Whisper weights. Permitted URL downloads require yt-dlp. No footage? Run `python3 demo.py ~/reel-test` with a new destination for a five-second test pattern with narration and subtitles.
 
-## In-chat workflow (rc.3 candidate)
+## In-chat workflow
+
+RC4 adds Fox Ref2VA (text or up to four images, 5–15 s) and Fox MiniMax I2V (one starting image, 4–15 s). Use `./reel options --seconds 5 --resolution 768p --images 1` to check the online catalog. No provider keys belong on the client. Fox videos can be downloaded while credits remain on hold for manual billing review. Do not resubmit pending orders.
 
 Ask your agent: “Show models for a five-second vertical clip up to 12 credits. Ask before uploading the prompt, then confirm the exact quote before spending. Track the original job and return the video here.” `./reel options --offline` reads reference estimates locally. Omit `--offline` to check the paired account. Pairing no longer launches a browser by default. Submission requires the quoted `--approval`, exact `--credits` and explicit confirmation. `./reel follow JOB_ID --wait 60 --output ./delivery` only checks the original order and retrieves the finished media. See [credit estimates](https://deepquestai.org/start/#points) or [account history](https://deepquestai.org/) if needed.
 
 ## Scope and license
 
-The hosted protocol is experimental and not publicly enabled here. `login` pairs a device; `quote` uploads approved text and images; `submit` is a separate credit-bearing operation when enabled. No credit checkout. [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md).
+Cloud generation is in beta. `login` pairs a device; `quote` uploads approved text and images; `submit` is a separate credit-bearing operation. No credit checkout. [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md).
 
 [Apache-2.0](LICENSE) covers this client, not example footage, external tools or hosted services. Independent project by the deepquestai.org team. Not affiliated with DeepQuestAI / DeepStack.

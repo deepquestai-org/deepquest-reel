@@ -44,6 +44,27 @@ class ConversationTest(unittest.TestCase):
                 self.assertIn('verification',cloud.main())
             browser.assert_not_called()
 
+    def test_fox_online_options_and_required_frame(self):
+        spec = dict(provider='fox', model='minimax_i2v', resolutions=['768p'], min_seconds=4,
+                    max_seconds=15, min_images=1, max_images=1, operations=['video.generate'],
+                    estimates={'768p': {'5': 3}})
+        catalog = dict(ready=['fox'], models=[spec], previewOnly=False)
+        account = dict(paid=True, credits=dict(available=2, held=0))
+        for count in (0, 1, 2):
+            with patch.object(cloud, 'request', side_effect=[catalog, account]), patch('sys.argv', [
+                    'reel', 'options', '--resolution', '768p', '--images', str(count)]):
+                options = cloud.main()['options']
+                if count == 1:
+                    self.assertEqual(options[0]['estimated_credits'], 3)
+                    self.assertIn('人工核账', options[0]['state'])
+                    self.assertIn('余额不足', options[0]['state'])
+                else:
+                    self.assertEqual(options, [])
+        with patch('sys.argv', ['reel', 'plan', '--provider', 'fox', '--model', 'minimax_i2v',
+                                '--seconds', '5', '--resolution', '768p', '--prompt', 'coffee']):
+            with self.assertRaisesRegex(ValueError, '首帧'):
+                cloud.main()
+
     def test_prompt_change_prevents_upload(self):
         flags = ['--provider','scenora','--model','happywan-a-720p','--seconds','5','--resolution','720p','--prompt']
         with patch('sys.argv',['reel','plan',*flags,'coffee']):
